@@ -1,68 +1,128 @@
-# Judy — Executive AI Partner & Desktop Assistant (Windows)
+# Judy
 
-**Judy** is a high-performance, local-first executive desktop assistant and autonomous partner for Windows, built with Python and PySide6.
+**Local-first executive AI assistant for Windows — voice, desktop tools, and outreach, all on your PC.**
 
----
+<p align="center">
+  <img src="Judy/thumbnail.jpg" alt="Judy 3D assistant preview" width="280" />
+</p>
 
-## 🌟 Key Features
+<p align="center">
+  <img src="https://img.shields.io/badge/Python-3.11+-00ffc6?style=for-the-badge&logo=python&logoColor=00ffc6&labelColor=0d1117" alt="Python 3.11+" />
+  <img src="https://img.shields.io/badge/PySide6-Qt-00ffc6?style=for-the-badge&logo=qt&logoColor=00ffc6&labelColor=0d1117" alt="PySide6" />
+  <img src="https://img.shields.io/badge/Windows-Desktop-00ffc6?style=for-the-badge&logo=windows&logoColor=00ffc6&labelColor=0d1117" alt="Windows" />
+  <img src="https://img.shields.io/badge/Local--first-Ollama%20%2B%20Cloud-00ffc6?style=for-the-badge&labelColor=0d1117" alt="Local-first AI" />
+</p>
 
-### 1. 🎙️ Continuous Voice & Wake-Word Listening ("Judy")
-- **Listens on "Judy"**: Background voice listener continuously monitors your microphone for the wake word *"Judy"* or *"Hey Judy"*.
-- **Push-to-Talk / 1-Click Speak**: Interactive glowing microphone button for instant speech recognition.
-- **Local Text-to-Speech (TTS)**: Judy speaks her responses aloud using native Windows SAPI5 voices.
-- Toggle wake-word listening and voice audio directly from the header bar or Settings.
+## Overview
 
-### 2. 🎯 Lead Finder Studio (Client Prospecting Engine)
-- **Automated Client Discovery**: Search for real business leads across any niche and location (e.g., *"Web Design in Miami"*, *"Real Estate in New York"*, *"Dentists in London"*).
-- **Contact Extraction**: Automatically extracts business names, decision-makers, email addresses, phone numbers, and websites from live web results.
-- **Lead Database**: Manages leads in a dedicated SQLite database (`leads.sqlite3`) with tracking statuses (*New*, *Contacted*, *Replied*, *Closed*).
-- **1-Click Actions**: Draft cold outreach emails directly for any lead, add leads manually, or export the entire list to CSV.
+Judy is a Python + PySide6 desktop assistant that runs locally on Windows. A first-run setup wizard configures the app, then you talk to Judy in a dark, HUD-style workspace with a 3D avatar, voice wake-word listening, and tools that can search files, launch apps, and draft outreach — after you approve risky actions.
 
-### 3. ✉️ Outreach & Cold Email Studio
-- **AI-Powered Pitch Generator**: Automatically drafts high-converting, personalized cold pitch emails tailored to your prospect's business and your service offering.
-- **Battle-Tested Templates**: Built-in sequences for Web Design & Digital Upgrades, AI Automation & Chatbots, Client Acquisition, and Quick Follow-ups.
-- **Dual Sending Modes**:
-  - **Direct SMTP**: Send emails directly from Judy using your SMTP server (Gmail, Outlook, custom domains).
-  - **Windows Mail Client**: Open your default Windows Mail, Outlook, or Thunderbird client with subject and body pre-filled with 1 click.
+AI can run against a local [Ollama](https://ollama.com) instance, an OpenAI-compatible cloud endpoint, or a hybrid of both. API keys are stored in Windows Credential Manager via `keyring`, not in the repo.
 
-### 4. ⚡ Desktop & Power Automation ("Do whatever I ask")
-- **System Diagnostics**: Live CPU usage, RAM utilization, disk drives, local IP address, and Windows OS metrics.
-- **PowerShell Runner**: Execute shell commands and terminal tasks safely from the desktop GUI.
-- **Instant App Launcher**: Open Chrome, Edge, VS Code, Spotify, Discord, Slack, File Explorer, Terminal, Calculator, Task Manager, or any custom executable.
-- **Screen Capture**: Capture instant full-screen screenshots saved to temporary storage with immediate preview.
-- **Real-Time Web Search**: Search the web and receive synthesized executive highlights.
+## Features
 
-### 5. 📁 File Intelligence
-- Local SQLite FTS5 index extracting content from PDF, DOCX, TXT, Markdown, CSV, and log files.
-- Instant keyword search with snippet highlighting and one-click file opening.
+- **Voice I/O** — wake-word listening ("Judy" / "Hey Judy"), push-to-talk, and spoken replies via Azure Neural voices (`edge-tts`), optional OpenAI or ElevenLabs TTS when a key is configured, and a Windows SAPI fallback
+- **AI Core** — provider modes: local (Ollama), cloud (OpenAI-compatible `/chat/completions`), or hybrid; the settings UI can store provider keys (OpenAI, Anthropic, Gemini, Groq, OpenRouter, ElevenLabs) in Windows Credential Manager
+- **Command Center** — chat conversations, 3D hologram/avatar status, system telemetry gauges, and a setup-complete desktop shell
+- **Agents, tasks, calendar, memory, and workflows** — create agents, assign tasks, schedule milestones, store facts, and browse a visual memory map
+- **Knowledge base** — local SQLite FTS5 index of PDF, DOCX, TXT, Markdown, CSV, and log files, with resumable scans and one-click open
+- **Desktop tools** — web search, app launcher (Chrome, Edge, VS Code, Office, and other known apps, or a custom executable), system info, PowerShell/shell commands (with confirmation), screenshots, and file create/read/open
+- **Lead Finder & outreach** — search and save business leads to a local SQLite database, export to CSV, generate pitch drafts from built-in templates (Web Design & Digital Upgrade, AI Automation & Operations, Client Acquisition & Growth, Quick Follow-Up), send via SMTP, or open a pre-filled `mailto:` in the default mail client
+- **Windows desktop integration** — system tray, start minimized, launch at login, `--background` tray launch, and multiple UI themes
 
-### 6. 🎨 Ultra-Modern Glassmorphism UI
-- Cyber obsidian aesthetic with dynamic Judy hologram orb status indicator (Idle, Listening, Thinking, Speaking).
-- Rich chat bubbles with avatars, suggestion chips, and quick action buttons.
+## Tech stack
 
----
+| Area | Technology |
+|------|------------|
+| Language | Python 3.11+ |
+| UI | PySide6 (Qt), optional Qt WebEngine for the 3D avatar |
+| AI | Ollama (local) and OpenAI-compatible cloud APIs |
+| Voice | `edge-tts`, SpeechRecognition, sounddevice, Windows SAPI |
+| Data | Local SQLite (`leads.sqlite3`, `files.sqlite3` FTS5) |
+| Secrets | `keyring` → Windows Credential Manager |
+| Packaging | PyInstaller + Inno Setup (`installer/Judy.iss`) |
 
-## 🚀 Getting Started
+## Project structure
 
-### Run with Python:
+```
+├── run_judy.py              # Dev entrypoint
+├── pyproject.toml           # Package metadata and dependencies
+├── src/judy/                # Application package
+│   ├── main.py              # App bootstrap and setup wizard
+│   ├── ui.py                # Main window, sidebar pages, 3D widget
+│   ├── assistant.py / ai.py # Conversation + provider clients
+│   ├── voice.py             # Wake word, STT, TTS
+│   ├── tools.py             # Desktop, search, lead, and file tools
+│   ├── lead_finder.py / email_client.py
+│   ├── file_index.py        # Local document index
+│   ├── agents_manager.py / calendar_manager.py
+│   ├── memory_manager.py / workflow_manager.py
+│   └── config.py            # Settings + credential helpers
+├── Judy/                    # 3D avatar assets (GLB, viewer)
+├── scripts/build_windows.ps1
+├── installer/Judy.iss
+└── tests/
+```
+
+## Getting started
+
+Requires **Python 3.11+** on Windows.
+
 ```powershell
-# Activate your virtual environment
+python -m venv .venv
 .\.venv\Scripts\Activate.ps1
-
-# Launch Judy
+pip install -e .
 python run_judy.py
 ```
 
-Or run via the module entrypoint:
+Or run the package entrypoint:
+
 ```powershell
-python -m jarvis.main
+python -m judy.main
 ```
 
----
+After an editable install, the `judy` console script is also available.
 
-## ⚙️ Configuration & Data Storage
-- Settings and databases are stored locally in your Windows user profile:
-  - Configuration: `%LOCALAPPDATA%\Judy\config.json`
-  - Leads Database: `%LOCALAPPDATA%\Judy\leads.sqlite3`
-  - File Index: `%LOCALAPPDATA%\Judy\files.sqlite3`
-- Cloud API keys and SMTP passwords are saved securely in **Windows Credential Manager** via `keyring`.
+Optional extras:
+
+```powershell
+pip install -e ".[semantic]"   # sentence-transformers
+pip install -e ".[dev]"        # pytest, PyInstaller
+pytest
+```
+
+Windows installer build (dev machine):
+
+```powershell
+.\scripts\build_windows.ps1
+# Then compile installer\Judy.iss with Inno Setup 6
+```
+
+Settings and databases live under your Windows user profile (via `platformdirs`):
+
+- Configuration: `%LOCALAPPDATA%\Judy\config.json`
+- Leads: `%LOCALAPPDATA%\Judy\leads.sqlite3`
+- File index: `%LOCALAPPDATA%\Judy\files.sqlite3`
+
+## Environment variables
+
+These are optional. Keys can also be saved in-app to Windows Credential Manager. **Do not put secrets in the repo.**
+
+| Name | Used for |
+|------|----------|
+| `OPENAI_API_KEY` | Cloud chat / OpenAI TTS |
+| `ANTHROPIC_API_KEY` | Anthropic / Claude provider key |
+| `GEMINI_API_KEY` | Gemini provider key |
+| `GROQ_API_KEY` | Groq provider key |
+| `OPENROUTER_API_KEY` | OpenRouter provider key |
+| `ELEVENLABS_API_KEY` | ElevenLabs TTS |
+
+SMTP credentials and the primary cloud API key are stored with `keyring` (service names `Judy` / `Judy_LLM`), not as env files.
+
+## Author
+
+**Moaz Munawar**
+
+- Portfolio: [moazmalik.com](https://moazmalik.com)
+- GitHub: [@Moaz007Malik](https://github.com/Moaz007Malik)
+- LinkedIn: [linkedin.com/in/moaz-munawar](https://www.linkedin.com/in/moaz-munawar/)
